@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Picker Utility</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #8f8f8f;
+      color: #111111;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .page-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: #a3a3a3;
+      border-top: 1px solid #c8c8c8;
+      border-left: 1px solid #c8c8c8;
+      border-right: 1px solid #595959;
+      border-bottom: 1px solid #595959;
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #666666;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    fieldset {
+      border: 1px solid #666666;
+      padding: 10px 12px 12px 12px;
+      margin: 0 0 12px 0;
+      background-color: #a3a3a3;
+    }
+
+    fieldset:last-child {
+      margin-bottom: 0;
+    }
+
+    legend {
+      font-weight: bold;
+      font-size: 12px;
+      padding: 0 6px;
+      color: #000000;
+      background-color: #a3a3a3;
+    }
+
+    .field-row {
+      margin-bottom: 10px;
+    }
+
+    .field-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #111111;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      border-top: 1px solid #595959;
+      border-left: 1px solid #595959;
+      border-right: 1px solid #c8c8c8;
+      border-bottom: 1px solid #c8c8c8;
+      background-color: #a3a3a3;
+      color: #000000;
+    }
+
+    input[type="text"]:focus {
+      outline: 1px solid #222222;
+      background-color: #adadad;
+    }
+
+    input[readonly] {
+      background-color: #999999;
+      color: #000000;
+    }
+
+    .btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      background-color: #a3a3a3;
+      color: #000000;
+      border-top: 1px solid #d0d0d0;
+      border-left: 1px solid #d0d0d0;
+      border-right: 1px solid #555555;
+      border-bottom: 1px solid #555555;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: #acacac;
+    }
+
+    .btn:active {
+      border-top: 1px solid #555555;
+      border-left: 1px solid #555555;
+      border-right: 1px solid #d0d0d0;
+      border-bottom: 1px solid #d0d0d0;
+      background-color: #989898;
+    }
+
+    .btn-primary {
+      font-weight: bold;
+      background-color: #96a4b3;
+    }
+
+    .btn-primary:hover {
+      background-color: #a0aebd;
+    }
+
+    .inline-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Interactive 2D Saturation/Brightness Canvas & Sliders */
+    .picker-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      border-top: 1px solid #555555;
+      border-left: 1px solid #555555;
+      border-right: 1px solid #c8c8c8;
+      border-bottom: 1px solid #c8c8c8;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .picker-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .strip-wrap {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      border-top: 1px solid #555555;
+      border-left: 1px solid #555555;
+      border-right: 1px solid #c8c8c8;
+      border-bottom: 1px solid #c8c8c8;
+      cursor: ew-resize;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .strip-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .checkerboard {
+      background-color: #a3a3a3;
+      background-image:
+        linear-gradient(45deg, #888888 25%, transparent 25%),
+        linear-gradient(-45deg, #888888 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #888888 75%),
+        linear-gradient(-45deg, transparent 75%, #888888 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+
+    /* Live Swatch Preview */
+    .swatch-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #555555;
+      border-left: 1px solid #555555;
+      border-right: 1px solid #c8c8c8;
+      border-bottom: 1px solid #c8c8c8;
+      height: 52px;
+    }
+
+    .swatch-half {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      position: relative;
+    }
+
+    .swatch-label-tag {
+      background-color: #a3a3a3;
+      color: #000000;
+      padding: 1px 4px;
+      border: 1px solid #555555;
+      font-size: 10px;
+    }
+
+    /* Preset & Saved Swatch Grids */
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-top: 1px solid #d0d0d0;
+      border-left: 1px solid #d0d0d0;
+      border-right: 1px solid #444444;
+      border-bottom: 1px solid #444444;
+      cursor: pointer;
+    }
+
+    .swatch-btn:hover {
+      outline: 1px solid #000000;
+    }
+
+    .swatch-btn:active {
+      border-top: 1px solid #444444;
+      border-left: 1px solid #444444;
+      border-right: 1px solid #d0d0d0;
+      border-bottom: 1px solid #d0d0d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <h1>Color Picker</h1>
+      <div class="inline-pair">
+        <button id="randomBtn" type="button" class="btn">Random</button>
+        <button id="resetBtn" type="button" class="btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+      <!-- LEFT COLUMN: 2D Color Canvas & Sliders -->
+      <div>
+        <fieldset>
+          <legend>Color Spectrum</legend>
+
+          <div class="field-row">
+            <label>Saturation / Brightness</label>
+            <div id="svWrap" class="picker-canvas-wrap">
+              <canvas id="svCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>Hue: <span id="hueReadout">0°</span></label>
+            <div id="hueWrap" class="strip-wrap">
+              <canvas id="hueCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>Opacity: <span id="alphaReadout">100%</span></label>
+            <div id="alphaWrap" class="strip-wrap checkerboard">
+              <canvas id="alphaCanvas"></canvas>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- RIGHT COLUMN: Preview, Swatches & Color Values -->
+      <div>
+        <fieldset>
+          <legend>Preview &amp; Swatches</legend>
+
+          <div class="field-row">
+            <div class="swatch-compare">
+              <div id="solidPreview" class="swatch-half">
+                <span class="swatch-label-tag">Solid</span>
+              </div>
+              <div class="swatch-half checkerboard">
+                <div id="alphaPreview" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                  <span class="swatch-label-tag" id="alphaTag">Alpha 100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>Presets</label>
+            <div id="presetGrid" class="swatch-grid"></div>
+          </div>
+
+          <div class="field-row" style="border-top: 1px solid #777777; padding-top: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+              <label style="margin-bottom: 0;">Saved (<span id="savedCount">0</span>/16)</label>
+              <div class="inline-pair">
+                <button id="saveSwatchBtn" type="button" class="btn btn-primary">Save Color</button>
+                <button id="clearSwatchesBtn" type="button" class="btn">Clear</button>
+              </div>
+            </div>
+            <div id="savedGrid" class="swatch-grid"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Color Values</legend>
+
+          <div class="field-row two-col">
+            <div>
+              <label for="hexInput">HEX</label>
+              <div class="inline-pair">
+                <input id="hexInput" type="text" value="#A3A3A3" maxlength="7" />
+                <button type="button" class="btn copy-btn" data-target="hexInput">Copy</button>
+              </div>
+            </div>
+            <div>
+              <label for="hexAlphaInput">HEX + Alpha</label>
+              <div class="inline-pair">
+                <input id="hexAlphaInput" type="text" value="#A3A3A3FF" maxlength="9" />
+                <button type="button" class="btn copy-btn" data-target="hexAlphaInput">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="rgbStringInput">RGB / RGBA</label>
+            <div class="inline-pair">
+              <input id="rgbStringInput" type="text" readonly value="rgb(163, 163, 163)" />
+              <button type="button" class="btn copy-btn" data-target="rgbStringInput">Copy</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="hslStringInput">HSL / HSLA</label>
+            <div class="inline-pair">
+              <input id="hslStringInput" type="text" readonly value="hsl(0, 0%, 64%)" />
+              <button type="button" class="btn copy-btn" data-target="hslStringInput">Copy</button>
+            </div>
+          </div>
+
+          <div class="field-row" style="border-top: 1px solid #777777; padding-top: 8px; text-align: right;">
+            <button id="copyAllBtn" type="button" class="btn btn-primary">Copy All Formats</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Internal state represented in HSV + Alpha (0..1)
+      let state = {
+        h: 0,      // 0..360
+        s: 0,      // 0..1
+        v: 0.6392, // 0..1 (#A3A3A3 = 163/255)
+        a: 1       // 0..1
+      };
+
+      const PRESET_COLORS = [
+        '#A3A3A3', '#000000', '#333333', '#666666', '#CCCCCC',
+        '#0D1117', '#1F6FEB', '#58A6FF', '#238636', '#3FB950',
+        '#8957E5', '#D2A8FF', '#DA3633', '#F85149', '#D29922',
+        '#E3B341', '#DB61A2', '#008080', '#000080', '#800000'
+      ];
+
+      let savedSwatches = ['#A3A3A3', '#1F6FEB', '#3FB950', '#8957E5'];
+
+      const els = {
+        svWrap: document.getElementById('svWrap'),
+        svCanvas: document.getElementById('svCanvas'),
+        hueWrap: document.getElementById('hueWrap'),
+        hueCanvas: document.getElementById('hueCanvas'),
+        alphaWrap: document.getElementById('alphaWrap'),
+        alphaCanvas: document.getElementById('alphaCanvas'),
+        hueReadout: document.getElementById('hueReadout'),
+        alphaReadout: document.getElementById('alphaReadout'),
+        solidPreview: document.getElementById('solidPreview'),
+        alphaPreview: document.getElementById('alphaPreview'),
+        alphaTag: document.getElementById('alphaTag'),
+        hexInput: document.getElementById('hexInput'),
+        hexAlphaInput: document.getElementById('hexAlphaInput'),
+        rgbStringInput: document.getElementById('rgbStringInput'),
+        hslStringInput: document.getElementById('hslStringInput'),
+        presetGrid: document.getElementById('presetGrid'),
+        savedGrid: document.getElementById('savedGrid'),
+        savedCount: document.getElementById('savedCount'),
+        saveSwatchBtn: document.getElementById('saveSwatchBtn'),
+        clearSwatchesBtn: document.getElementById('clearSwatchesBtn'),
+        copyAllBtn: document.getElementById('copyAllBtn'),
+        randomBtn: document.getElementById('randomBtn'),
+        resetBtn: document.getElementById('resetBtn')
+      };
+
+      // --- Color Math Conversions ---
+      function hsvToRgb(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r1 = 0, g1 = 0, b1 = 0;
+
+        if (h >= 0 && h < 60) { r1 = c; g1 = x; b1 = 0; }
+        else if (h >= 60 && h < 120) { r1 = x; g1 = c; b1 = 0; }
+        else if (h >= 120 && h < 180) { r1 = 0; g1 = c; b1 = x; }
+        else if (h >= 180 && h < 240) { r1 = 0; g1 = x; b1 = c; }
+        else if (h >= 240 && h < 300) { r1 = x; g1 = 0; b1 = c; }
+        else { r1 = c; g1 = 0; b1 = x; }
+
+        return {
+          r: Math.round((r1 + m) * 255),
+          g: Math.round((g1 + m) * 255),
+          b: Math.round((b1 + m) * 255)
+        };
+      }
+
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+
+        if (d !== 0) {
+          switch (max) {
+            case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+            case g: h = ((b - r) / d + 2) * 60; break;
+            case b: h = ((r - g) / d + 4) * 60; break;
+          }
+        }
+        return { h: Math.round(h) % 360, s, v };
+      }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+            case g: h = ((b - r) / d + 2) * 60; break;
+            case b: h = ((r - g) / d + 4) * 60; break;
+          }
+        }
+        return {
+          h: Math.round(h) % 360,
+          s: Math.round(s * 100),
+          l: Math.round(l * 100)
+        };
+      }
+
+      function componentToHex(c) {
+        const hex = Math.max(0, Math.min(255, Math.round(c))).toString(16).toUpperCase();
+        return hex.length === 1 ? '0' + hex : hex;
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + componentToHex(r) + componentToHex(g) + componentToHex(b);
+      }
+
+      function parseHex(str) {
+        let cleaned = str.trim().replace(/^#/, '');
+        if (/^[0-9A-Fa-f]{3}$/.test(cleaned)) {
+          cleaned = cleaned.split('').map(ch => ch + ch).join('');
+        }
+        if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) {
+          return {
+            r: parseInt(cleaned.slice(0, 2), 16),
+            g: parseInt(cleaned.slice(2, 4), 16),
+            b: parseInt(cleaned.slice(4, 6), 16),
+            a: null
+          };
+        }
+        if (/^[0-9A-Fa-f]{8}$/.test(cleaned)) {
+          return {
+            r: parseInt(cleaned.slice(0, 2), 16),
+            g: parseInt(cleaned.slice(2, 4), 16),
+            b: parseInt(cleaned.slice(4, 6), 16),
+            a: parseInt(cleaned.slice(6, 8), 16) / 255
+          };
+        }
+        return null;
+      }
+
+      // --- Canvas Drawing ---
+      function syncCanvasSize(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { w, h };
+      }
+
+      function drawSvCanvas() {
+        const { w, h } = syncCanvasSize(els.svCanvas);
+        const ctx = els.svCanvas.getContext('2d');
+
+        // Base Hue Fill
+        const hueRgb = hsvToRgb(state.h, 1, 1);
+        ctx.fillStyle = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
+        ctx.fillRect(0, 0, w, h);
+
+        // Horizontal saturation gradient
+        const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
+        whiteGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        whiteGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = whiteGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Vertical value gradient
+        const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
+        blackGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        blackGrad.addColorStop(1, 'rgba(0, 0, 0, 1)');
+        ctx.fillStyle = blackGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Reticle Crosshair
+        const cx = Math.round(state.s * w);
+        const cy = Math.round((1 - state.v) * h);
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 5, cy - 5, 10, 10);
+        ctx.strokeStyle = '#a3a3a3';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx - 4, cy - 4, 8, 8);
+      }
+
+      function drawHueCanvas() {
+        const { w, h } = syncCanvasSize(els.hueCanvas);
+        const ctx = els.hueCanvas.getContext('2d');
+
+        const hueGrad = ctx.createLinearGradient(0, 0, w, 0);
+        hueGrad.addColorStop(0, '#ff0000');
+        hueGrad.addColorStop(1 / 6, '#ffff00');
+        hueGrad.addColorStop(2 / 6, '#00ff00');
+        hueGrad.addColorStop(3 / 6, '#00ffff');
+        hueGrad.addColorStop(4 / 6, '#0000ff');
+        hueGrad.addColorStop(5 / 6, '#ff00ff');
+        hueGrad.addColorStop(1, '#ff0000');
+
+        ctx.fillStyle = hueGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const x = Math.round((state.h / 360) * w);
+        ctx.fillStyle = '#a3a3a3';
+        ctx.fillRect(x - 3, 0, 6, h);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 3, 0, 6, h);
+      }
+
+      function drawAlphaCanvas() {
+        const { w, h } = syncCanvasSize(els.alphaCanvas);
+        const ctx = els.alphaCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const rgb = hsvToRgb(state.h, state.s, state.v);
+        const alphaGrad = ctx.createLinearGradient(0, 0, w, 0);
+        alphaGrad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+        alphaGrad.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`);
+
+        ctx.fillStyle = alphaGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const x = Math.round(state.a * w);
+        ctx.fillStyle = '#a3a3a3';
+        ctx.fillRect(x - 3, 0, 6, h);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 3, 0, 6, h);
+      }
+
+      // --- Pointer Drag Binding ---
+      function attachDragHandler(element, onMove) {
+        let dragging = false;
+
+        function handlePoint(clientX, clientY) {
+          const rect = element.getBoundingClientRect();
+          const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+          const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+          onMove(x / rect.width, y / rect.height);
+        }
+
+        element.addEventListener('mousedown', (e) => {
+          dragging = true;
+          handlePoint(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          handlePoint(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', () => {
+          dragging = false;
+        });
+
+        element.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) {
+            dragging = true;
+            handlePoint(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (!dragging || e.touches.length === 0) return;
+          handlePoint(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+          dragging = false;
+        });
+      }
+
+      attachDragHandler(els.svWrap, (nx, ny) => {
+        state.s = nx;
+        state.v = 1 - ny;
+        updateUI();
+      });
+
+      attachDragHandler(els.hueWrap, (nx) => {
+        state.h = Math.round(nx * 360) % 360;
+        updateUI();
+      });
+
+      attachDragHandler(els.alphaWrap, (nx) => {
+        state.a = Math.round(nx * 100) / 100;
+        updateUI();
+      });
+
+      // --- UI Synchronization ---
+      function updateUI(skipSource) {
+        const rgb = hsvToRgb(state.h, state.s, state.v);
+        const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+        const alphaByte = componentToHex(Math.round(state.a * 255));
+        const hexAlpha = hex + alphaByte;
+        const alphaPct = Math.round(state.a * 100);
+
+        drawSvCanvas();
+        drawHueCanvas();
+        drawAlphaCanvas();
+
+        els.hueReadout.textContent = `${Math.round(state.h)}°`;
+        els.alphaReadout.textContent = `${alphaPct}%`;
+        els.alphaTag.textContent = `Alpha ${alphaPct}%`;
+
+        els.solidPreview.style.backgroundColor = hex;
+        els.alphaPreview.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${state.a})`;
+
+        if (skipSource !== 'hex') els.hexInput.value = hex;
+        if (skipSource !== 'hexAlpha') els.hexAlphaInput.value = hexAlpha;
+
+        els.rgbStringInput.value = state.a < 1
+          ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number(state.a.toFixed(2))})`
+          : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+        els.hslStringInput.value = state.a < 1
+          ? `hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, ${Number(state.a.toFixed(2))})`
+          : `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+      }
+
+      // --- Input Listeners ---
+      function setFromHex(hexStr, sourceTag) {
+        const parsed = parseHex(hexStr);
+        if (!parsed) return;
+        const hsv = rgbToHsv(parsed.r, parsed.g, parsed.b);
+        state.h = hsv.h;
+        state.s = hsv.s;
+        state.v = hsv.v;
+        if (parsed.a !== null) {
+          state.a = Math.round(parsed.a * 100) / 100;
+        }
+        updateUI(sourceTag);
+      }
+
+      els.hexInput.addEventListener('input', (e) => setFromHex(e.target.value, 'hex'));
+      els.hexAlphaInput.addEventListener('input', (e) => setFromHex(e.target.value, 'hexAlpha'));
+
+      // --- Presets & Saved Swatches ---
+      function renderPresets() {
+        els.presetGrid.innerHTML = '';
+        PRESET_COLORS.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.style.backgroundColor = hex;
+          btn.title = hex;
+          btn.addEventListener('click', () => setFromHex(hex));
+          els.presetGrid.appendChild(btn);
+        });
+      }
+
+      function renderSavedSwatches() {
+        els.savedGrid.innerHTML = '';
+        els.savedCount.textContent = savedSwatches.length;
+        savedSwatches.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.style.backgroundColor = hex;
+          btn.title = `Load ${hex}`;
+          btn.addEventListener('click', () => setFromHex(hex));
+          els.savedGrid.appendChild(btn);
+        });
+      }
+
+      els.saveSwatchBtn.addEventListener('click', () => {
+        const rgb = hsvToRgb(state.h, state.s, state.v);
+        const currentHex = rgbToHex(rgb.r, rgb.g, rgb.b);
+        if (!savedSwatches.includes(currentHex)) {
+          if (savedSwatches.length >= 16) {
+            savedSwatches.shift();
+          }
+          savedSwatches.push(currentHex);
+          renderSavedSwatches();
+        }
+      });
+
+      els.clearSwatchesBtn.addEventListener('click', () => {
+        savedSwatches = [];
+        renderSavedSwatches();
+      });
+
+      // --- Clipboard Helper ---
+      function copyText(text, btnEl) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          const orig = btnEl.textContent;
+          btnEl.textContent = 'Copied!';
+          setTimeout(() => { btnEl.textContent = orig; }, 1300);
+        } catch (err) {
+          console.error('Copy failed', err);
+        }
+        document.body.removeChild(temp);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) copyText(target.value, btn);
+        });
+      });
+
+      els.copyAllBtn.addEventListener('click', () => {
+        const summary = [
+          `HEX: ${els.hexInput.value}`,
+          `HEXA: ${els.hexAlphaInput.value}`,
+          `RGB: ${els.rgbStringInput.value}`,
+          `HSL: ${els.hslStringInput.value}`
+        ].join('\n');
+        copyText(summary, els.copyAllBtn);
+      });
+
+      // --- Random & Reset ---
+      els.randomBtn.addEventListener('click', () => {
+        state.h = Math.floor(Math.random() * 360);
+        state.s = 0.45 + Math.random() * 0.55;
+        state.v = 0.45 + Math.random() * 0.55;
+        state.a = 1;
+        updateUI();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        state = { h: 0, s: 0, v: 0.6392, a: 1 };
+        updateUI();
+      });
+
+      window.addEventListener('resize', () => {
+        drawSvCanvas();
+        drawHueCanvas();
+        drawAlphaCanvas();
+      });
+
+      renderPresets();
+      renderSavedSwatches();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
