@@ -403,7 +403,7 @@
         '#E3B341', '#DB61A2', '#008080', '#000080', '#800000'
       ];
 
-      let savedSwatches = ['#A3A3A3', '#1F6FEB', '#3FB950', '#8957E5'];
+      let savedSwatches = [];
 
       const els = {
         svWrap: document.getElementById('svWrap'),
@@ -431,7 +431,6 @@
         resetBtn: document.getElementById('resetBtn')
       };
 
-      // --- Color Math Conversions ---
       function hsvToRgb(h, s, v) {
         const c = v * s;
         const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
