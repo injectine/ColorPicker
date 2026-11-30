@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Color Picker Utility</title>
+  <title>ColorPicker</title>
   <style>
     * {
       box-sizing: border-box;
@@ -167,7 +167,6 @@
       gap: 6px;
     }
 
-    /* Interactive 2D Saturation/Brightness Canvas & Sliders */
     .picker-canvas-wrap {
       position: relative;
       width: 100%;
@@ -217,7 +216,6 @@
       background-position: 0 0, 0 6px, 6px -6px, -6px 0;
     }
 
-    /* Live Swatch Preview */
     .swatch-compare {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -244,7 +242,6 @@
       font-size: 10px;
     }
 
-    /* Preset & Saved Swatch Grids */
     .swatch-grid {
       display: flex;
       flex-wrap: wrap;
@@ -276,7 +273,6 @@
 </head>
 <body>
   <div class="page-wrap">
-    <!-- Top Header -->
     <div class="top-bar">
       <h1>Color Picker</h1>
       <div class="inline-pair">
@@ -286,7 +282,6 @@
     </div>
 
     <div class="layout-grid">
-      <!-- LEFT COLUMN: 2D Color Canvas & Sliders -->
       <div>
         <fieldset>
           <legend>Color Spectrum</legend>
@@ -314,7 +309,6 @@
         </fieldset>
       </div>
 
-      <!-- RIGHT COLUMN: Preview, Swatches & Color Values -->
       <div>
         <fieldset>
           <legend>Preview &amp; Swatches</legend>
@@ -395,12 +389,11 @@
 
   <script>
     (function () {
-      // Internal state represented in HSV + Alpha (0..1)
       let state = {
-        h: 0,      // 0..360
-        s: 0,      // 0..1
-        v: 0.6392, // 0..1 (#A3A3A3 = 163/255)
-        a: 1       // 0..1
+        h: 0,      
+        s: 0,      
+        v: 0.6392, 
+        a: 1       
       };
 
       const PRESET_COLORS = [
@@ -534,7 +527,6 @@
         return null;
       }
 
-      // --- Canvas Drawing ---
       function syncCanvasSize(canvas) {
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(1, Math.round(rect.width));
@@ -550,26 +542,22 @@
         const { w, h } = syncCanvasSize(els.svCanvas);
         const ctx = els.svCanvas.getContext('2d');
 
-        // Base Hue Fill
         const hueRgb = hsvToRgb(state.h, 1, 1);
         ctx.fillStyle = `rgb(${hueRgb.r}, ${hueRgb.g}, ${hueRgb.b})`;
         ctx.fillRect(0, 0, w, h);
 
-        // Horizontal saturation gradient
         const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
         whiteGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
         whiteGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
         ctx.fillStyle = whiteGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Vertical value gradient
         const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
         blackGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
         blackGrad.addColorStop(1, 'rgba(0, 0, 0, 1)');
         ctx.fillStyle = blackGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Reticle Crosshair
         const cx = Math.round(state.s * w);
         const cy = Math.round((1 - state.v) * h);
 
@@ -626,7 +614,6 @@
         ctx.strokeRect(x - 3, 0, 6, h);
       }
 
-      // --- Pointer Drag Binding ---
       function attachDragHandler(element, onMove) {
         let dragging = false;
 
@@ -684,7 +671,6 @@
         updateUI();
       });
 
-      // --- UI Synchronization ---
       function updateUI(skipSource) {
         const rgb = hsvToRgb(state.h, state.s, state.v);
         const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
@@ -716,7 +702,6 @@
           : `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
       }
 
-      // --- Input Listeners ---
       function setFromHex(hexStr, sourceTag) {
         const parsed = parseHex(hexStr);
         if (!parsed) return;
@@ -733,7 +718,6 @@
       els.hexInput.addEventListener('input', (e) => setFromHex(e.target.value, 'hex'));
       els.hexAlphaInput.addEventListener('input', (e) => setFromHex(e.target.value, 'hexAlpha'));
 
-      // --- Presets & Saved Swatches ---
       function renderPresets() {
         els.presetGrid.innerHTML = '';
         PRESET_COLORS.forEach((hex) => {
@@ -778,7 +762,6 @@
         renderSavedSwatches();
       });
 
-      // --- Clipboard Helper ---
       function copyText(text, btnEl) {
         const temp = document.createElement('textarea');
         temp.value = text;
@@ -814,7 +797,6 @@
         copyText(summary, els.copyAllBtn);
       });
 
-      // --- Random & Reset ---
       els.randomBtn.addEventListener('click', () => {
         state.h = Math.floor(Math.random() * 360);
         state.s = 0.45 + Math.random() * 0.55;
